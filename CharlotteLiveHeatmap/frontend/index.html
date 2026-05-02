@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charlotte Thermal Map</title>
+    <!-- Modern Google Font: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="map"></div>
+
+    <!-- Main UI Panel -->
+    <div class="glass-panel main-panel" id="ui-panel">
+        <div class="header">
+            <h1>Charlotte Thermal Map</h1>
+            <button id="toggleUiBtn" class="icon-btn" title="Toggle UI"><i class="fa-solid fa-eye-slash"></i></button>
+        </div>
+
+        <p class="subtitle">Live Open-Meteo Geospatial Data</p>
+
+        <!-- Status Tracker -->
+        <div class="live-indicator-container">
+            <div class="live-indicator" id="liveIndicator">
+                <span class="dot"></span> <span id="statusText">Fetching Grid Data...</span>
+            </div>
+        </div>
+
+        <!-- Map Style Controls -->
+        <div class="section">
+            <h3><i class="fa-solid fa-layer-group"></i> Map Style</h3>
+            <div class="time-filters">
+                <button class="time-btn active" id="btnDarkMap"><i class="fa-solid fa-map"></i> Standard Dark</button>
+                <button class="time-btn" id="btnSatelliteMap"><i class="fa-solid fa-satellite"></i> Satellite View</button>
+            </div>
+        </div>
+        
+        <!-- Localized Zones Controls -->
+        <div class="section">
+            <h3><i class="fa-solid fa-location-crosshairs"></i> Locations</h3>
+            <div class="zone-grid" id="zoneGrid">
+                <!-- Zones Injected by JS -->
+            </div>
+        </div>
+
+        <!-- Time of Day Controls -->
+        <div class="section">
+            <h3><i class="fa-solid fa-clock"></i> Time of Day</h3>
+            <div class="time-filters">
+                <button class="time-btn" data-time="morning"><i class="fa-solid fa-sun"></i> Morning</button>
+                <button class="time-btn active" data-time="afternoon"><i class="fa-solid fa-fire-sun"></i> Afternoon</button>
+                <button class="time-btn" data-time="evening"><i class="fa-solid fa-cloud-sun"></i> Evening</button>
+                <button class="time-btn" data-time="night"><i class="fa-solid fa-moon"></i> Night</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3><i class="fa-solid fa-temperature-full"></i> Ambient Intensity</h3>
+            <div class="legend">
+                <div class="gradient-bar"></div>
+                <div class="legend-labels">
+                    <span id="legendMin">Cooler</span>
+                    <span id="legendMax">Hotter</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- High Accuracy Mode Trigger -->
+        <div class="section">
+            <button id="openDataHubBtn" class="time-btn" style="width: 100%; border-color: var(--primary);"><i class="fa-solid fa-satellite"></i> Connect High-Accuracy Data</button>
+        </div>
+    </div>
+
+    <!-- Data Hub Modal -->
+    <div class="modal-overlay" id="dataHubModal" style="display: none;">
+        <div class="glass-panel modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-satellite"></i> High-Accuracy Data Hub</h2>
+                <button id="closeDataHubBtn" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="subtitle" style="margin-bottom: 20px;">To transition from the organic simulation to a 100% accurate, professional heatmap, please provide the following datasets:</p>
+            
+            <div class="data-requirement">
+                <h4>1. Landsat 8/9 GeoTIFFs <span class="badge missing">Missing</span></h4>
+                <p>Raw thermal satellite imagery (Level-2 Surface Temp bands) from USGS EarthExplorer for Charlotte.</p>
+                <button class="upload-btn"><i class="fa-solid fa-upload"></i> Upload .TIFF</button>
+            </div>
+
+            <div class="data-requirement">
+                <h4>2. Official GeoJSON Boundaries <span class="badge missing">Missing</span></h4>
+                <p>Official City of Charlotte GIS shapefiles for exact neighborhood borders.</p>
+                <button class="upload-btn"><i class="fa-solid fa-upload"></i> Upload .GEOJSON</button>
+            </div>
+
+            <div class="data-requirement">
+                <h4>3. NLCD Land Cover Data <span class="badge missing">Missing</span></h4>
+                <p>High-resolution land cover datasets to calculate exact vegetation density (Pv) and emissivity.</p>
+                <button class="upload-btn"><i class="fa-solid fa-upload"></i> Upload .TIFF</button>
+            </div>
+
+            <div class="data-requirement">
+                <h4>4. Ground-Truth IoT Sensors <span class="badge missing">Missing</span></h4>
+                <p>Access to a local network of ground sensors (PurpleAir, etc.) to extrapolate real-time temperatures.</p>
+                <button class="upload-btn"><i class="fa-solid fa-link"></i> Connect API</button>
+            </div>
+            
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 20px; text-align: center;">
+                Once uploaded, the simulation will automatically switch to the real-time high-accuracy engine.
+            </p>
+        </div>
+    </div>
+
+    <!-- Hidden Toggle Button (Shows when UI is collapsed) -->
+    <button id="showUiBtn" class="glass-panel icon-btn show-ui-btn" style="display: none;" title="Show UI">
+        <i class="fa-solid fa-eye"></i>
+    </button>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet Heat Plugin -->
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
